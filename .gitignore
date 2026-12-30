@@ -1,0 +1,7 @@
+# Raw data and derived database — re-download / rebuild with load.py
+data/raw/
+data/*.duckdb
+# Python
+__pycache__/
+*.pyc
+.venv/

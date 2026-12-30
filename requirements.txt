@@ -1,0 +1,5 @@
+duckdb>=2.0
+pandas>=2.0
+matplotlib>=3.8
+nbformat>=5.9
+numpy>=1.26
