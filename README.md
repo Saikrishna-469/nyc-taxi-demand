@@ -2,7 +2,7 @@
 
 **One-line pitch:** 10.7 million yellow-taxi trips from Q3 2025, analysed to tell a fleet operator where to position cabs, which shifts to staff, and what the fare structure really costs riders.
 
-> 🚧 **Work in progress this week.** This project is being built in public, one stage a day. Day 2 (today): exploratory data analysis notebook with executed outputs and first findings. See the roadmap at the bottom for what's landing next.
+> 🚧 **Work in progress this week.** This project is being built in public, one stage a day. Day 3 (today): peak-hours and congestion-speed analysis (`sql/03_peak_hours.sql`) with findings below. See the roadmap at the bottom for what's landing next.
 
 ## The business problem
 
@@ -35,6 +35,17 @@ The exploratory notebook (`notebooks/01_eda.ipynb`, executed outputs embedded) w
 
 Deeper cuts (peak hours and speed, zones and tipping, fares and airport flat fares, the zone-hour supply gap) land over the next four days; final recommendations close the week.
 
+## Peak hours and speed (Day 3)
+
+`sql/03_peak_hours.sql` cuts demand and speed by hour of day, weekday vs weekend. The staffing picture is not the classic two-rush-hour shape:
+
+- **The evening rush dwarfs the morning one.** On weekdays, 5–8pm (pickup hours 17–19) records 1,590,236 trips against 958,671 for the 7–10am morning rush — 66% more demand — and those evening trips are shorter (2.87 mi vs 3.48 mi) yet pay more on average ($29.69 vs $27.45), because they move slower (9.69 mph vs 10.76 mph).
+- **Midday is actually the biggest block of all.** Weekday 10am–5pm alone is 2,891,554 trips — 37.5% of all weekday trips — at the slowest average speed of any period, 9.15 mph. Demand does not dip between the rushes; it builds all afternoon to the 6pm peak (747,180 trips, 6.98% of the quarter, 8,122 a day), which is 9.3x the 4am trough (80,471 trips, 875 a day).
+- **Congestion halves the city's speed.** Average speed falls from 19.44 mph at 5am (median 16.80 mph) to 9.38 mph at 3pm (median 8.27 mph) — a 52% drop — and every hour from 11am to 6pm averages under 10 mph. A cab dispatched at 3pm covers roughly half the ground per hour of one dispatched at 5am, so the same fleet effectively shrinks just as demand peaks.
+- **Weekend nights flip the pattern.** At 1am, weekends average 5,266 trips a day (136,924 over 26 weekend days) against 1,330 a day on weekdays — about 4x — while the weekend 6pm hour (7,187 a day) runs below the weekday 6pm peak (8,490 a day). The late-night weekend shift is a real shift, not a skeleton crew.
+
+Operational read so far: staff heaviest from late morning through the evening rather than splitting cover evenly across two rushes, and treat Friday/Saturday late night as its own peak. Zones and tipping land tomorrow.
+
 ## Project structure
 
 ```
@@ -44,7 +55,8 @@ nyc-taxi-demand/
 ├── requirements.txt
 ├── sql/
 │   ├── 01_load.sql          # raw Parquet + zone lookup → cleaned trips table
-│   └── 02_baseline.sql      # monthly volume/revenue, weekday vs weekend, day-of-week
+│   ├── 02_baseline.sql      # monthly volume/revenue, weekday vs weekend, day-of-week
+│   └── 03_peak_hours.sql    # demand + speed by hour, weekday vs weekend (Day 3)
 ├── notebooks/
 │   └── 01_eda.ipynb         # EDA notebook with executed outputs (Day 2)
 ├── dashboard/               # static HTML dashboard + CSV extracts (coming this week)
@@ -75,7 +87,7 @@ python3 load.py            # builds data/taxi.duckdb, prints a QA summary
 
 - [x] **Day 1 — Setup:** business problem, data download, load + cleaning (`sql/01_load.sql`), baseline scale/seasonality queries (`sql/02_baseline.sql`)
 - [x] **Day 2 — EDA:** exploratory notebook with executed outputs (`notebooks/01_eda.ipynb`) and first findings above
-- [ ] **Day 3 — Peak hours & speed:** when demand hits and what congestion does to trip speed
+- [x] **Day 3 — Peak hours & speed:** demand + speed by hour (`sql/03_peak_hours.sql`) and findings above
 - [ ] **Day 4 — Zones & tipping:** where pickups concentrate; how tipping varies by payment type and fare band
 - [ ] **Day 5 — Fares, airports & CBD:** fare-per-mile structure, JFK flat fare, congestion-pricing surcharges
 - [ ] **Day 6 — Supply gap & dashboard:** zone-hour pickups vs dropoffs, HTML dashboard
